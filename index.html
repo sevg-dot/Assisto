@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ASSISTO — Gestión de Asistencia Inteligente</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --blue: #1a73e8;
+    --blue-dark: #0d47a1;
+    --teal: #00bcd4;
+    --accent: #f9a825;
+    --dark: #0a0e1a;
+    --mid: #111827;
+    --white: #ffffff;
+    --muted: #8892b0;
+    --card: rgba(255,255,255,0.04);
+    --border: rgba(255,255,255,0.08);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--dark); color: var(--white); overflow-x: hidden; }
+
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1.2rem 6%;
+    background: rgba(10,14,26,0.9);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-logo {
+    font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.5rem;
+    background: linear-gradient(90deg, #fff 0%, var(--teal) 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .nav-links { display: flex; gap: 2rem; list-style: none; }
+  .nav-links a { color: var(--muted); text-decoration: none; font-size: 0.9rem; transition: color 0.2s; }
+  .nav-links a:hover { color: var(--white); }
+  .nav-cta {
+    background: var(--blue); color: #fff; border: none;
+    padding: 0.6rem 1.4rem; border-radius: 8px;
+    font-family: 'DM Sans', sans-serif; font-size: 0.9rem; font-weight: 500;
+    cursor: pointer; transition: background 0.2s;
+  }
+  .nav-cta:hover { background: var(--blue-dark); }
+
+  .hero {
+    min-height: 100vh; display: flex; flex-direction: column;
+    justify-content: center; align-items: flex-start;
+    padding: 10rem 6% 6rem; position: relative; overflow: hidden;
+  }
+  .hero::before {
+    content: ''; position: absolute; top: -200px; right: -100px;
+    width: 700px; height: 700px;
+    background: radial-gradient(circle, rgba(0,188,212,0.12) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero::after {
+    content: ''; position: absolute; bottom: -100px; left: 20%;
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, rgba(26,115,232,0.1) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero-tag {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    background: rgba(0,188,212,0.12); border: 1px solid rgba(0,188,212,0.3);
+    border-radius: 100px; padding: 0.35rem 1rem;
+    font-size: 0.8rem; color: var(--teal); font-weight: 500; margin-bottom: 1.5rem;
+    animation: fadeUp 0.6s ease forwards;
+  }
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--teal); }
+  .hero h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2.8rem, 6vw, 5.5rem);
+    font-weight: 800; line-height: 1.05; letter-spacing: -0.04em; max-width: 820px;
+    animation: fadeUp 0.6s 0.1s ease both;
+  }
+  .hero h1 span {
+    background: linear-gradient(135deg, var(--teal) 0%, var(--blue) 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .hero-sub {
+    margin-top: 1.5rem; max-width: 560px;
+    color: var(--muted); font-size: 1.1rem; line-height: 1.7; font-weight: 300;
+    animation: fadeUp 0.6s 0.2s ease both;
+  }
+  .hero-actions { display: flex; gap: 1rem; margin-top: 2.5rem; flex-wrap: wrap; animation: fadeUp 0.6s 0.3s ease both; }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--blue) 0%, var(--teal) 100%);
+    color: #fff; border: none; padding: 0.85rem 2rem; border-radius: 10px;
+    font-family: 'DM Sans', sans-serif; font-size: 1rem; font-weight: 500; cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+    box-shadow: 0 4px 24px rgba(26,115,232,0.35);
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 32px rgba(26,115,232,0.5); }
+  .btn-ghost {
+    background: transparent; color: var(--white); border: 1px solid var(--border);
+    padding: 0.85rem 2rem; border-radius: 10px;
+    font-family: 'DM Sans', sans-serif; font-size: 1rem; cursor: pointer;
+    transition: border-color 0.2s, background 0.2s;
+  }
+  .btn-ghost:hover { border-color: rgba(255,255,255,0.3); background: rgba(255,255,255,0.05); }
+  .hero-stats { display: flex; gap: 3rem; margin-top: 4rem; animation: fadeUp 0.6s 0.4s ease both; }
+  .stat-num {
+    font-family: 'Syne', sans-serif; font-size: 2rem; font-weight: 700;
+    background: linear-gradient(90deg, var(--white) 0%, var(--teal) 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .stat-label { font-size: 0.78rem; color: var(--muted); margin-top: 0.2rem; }
+
+  section { padding: 6rem 6%; }
+  .section-tag {
+    display: inline-block; font-size: 0.72rem; font-weight: 600;
+    color: var(--teal); letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 0.8rem;
+  }
+  .section-title {
+    font-family: 'Syne', sans-serif; font-size: clamp(1.8rem, 3.5vw, 2.8rem);
+    font-weight: 700; letter-spacing: -0.03em; line-height: 1.15; max-width: 640px;
+  }
+  .section-sub { color: var(--muted); font-size: 1rem; line-height: 1.7; max-width: 560px; margin-top: 1rem; }
+
+  .problem-bg { background: var(--mid); }
+
+  .problem-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: start; margin-top: 3rem; }
+  .problem-card {
+    background: rgba(255,255,255,0.03); border: 1px solid var(--border);
+    border-radius: 16px; padding: 2rem; display: flex; flex-direction: column; gap: 1rem;
+    transition: border-color 0.3s;
+  }
+  .problem-card:hover { border-color: rgba(0,188,212,0.3); }
+  .problem-icon {
+    width: 48px; height: 48px; border-radius: 12px;
+    background: rgba(0,188,212,0.12); border: 1px solid rgba(0,188,212,0.2);
+    display: flex; align-items: center; justify-content: center; font-size: 1.4rem;
+  }
+  .problem-card h3 { font-family: 'Syne', sans-serif; font-size: 1.05rem; font-weight: 600; }
+  .problem-card p { color: var(--muted); font-size: 0.88rem; line-height: 1.6; }
+
+  .problem-quote {
+    background: rgba(255,255,255,0.03); border: 1px solid var(--border);
+    border-radius: 20px; padding: 2.5rem;
+    display: flex; flex-direction: column; gap: 1.5rem;
+  }
+  .problem-quote blockquote {
+    font-family: 'Syne', sans-serif; font-size: 1.35rem; font-weight: 700; line-height: 1.4;
+  }
+  .problem-quote p { color: var(--muted); font-size: 0.9rem; line-height: 1.7; }
+  .problem-list { display: flex; flex-direction: column; gap: 0.8rem; }
+  .problem-list li {
+    display: flex; align-items: center; gap: 0.8rem;
+    font-size: 0.85rem; color: var(--muted); list-style: none;
+  }
+  .bullet { width: 8px; height: 8px; border-radius: 50%; background: var(--teal); flex-shrink: 0; }
+
+  .components-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem; margin-top: 3rem; }
+  .comp-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 16px; padding: 2rem; position: relative; overflow: hidden;
+    transition: transform 0.3s, border-color 0.3s, background 0.3s;
+  }
+  .comp-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, var(--blue), var(--teal)); opacity: 0; transition: opacity 0.3s;
+  }
+  .comp-card:hover { transform: translateY(-4px); border-color: rgba(26,115,232,0.3); background: rgba(255,255,255,0.06); }
+  .comp-card:hover::before { opacity: 1; }
+  .comp-num { font-family: 'Syne', sans-serif; font-size: 0.68rem; font-weight: 700; color: var(--teal); letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 1rem; }
+  .comp-card h3 { font-family: 'Syne', sans-serif; font-size: 1.05rem; margin-bottom: 0.75rem; }
+  .comp-card p { color: var(--muted); font-size: 0.86rem; line-height: 1.6; }
+
+  .dofa-bg { background: var(--mid); }
+  .dofa-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-top: 3rem; }
+  .dofa-card { border-radius: 16px; padding: 2rem; border: 1px solid transparent; }
+  .dofa-card.f { background: rgba(0,188,212,0.08); border-color: rgba(0,188,212,0.2); }
+  .dofa-card.d { background: rgba(249,168,37,0.08); border-color: rgba(249,168,37,0.2); }
+  .dofa-card.o { background: rgba(26,115,232,0.08); border-color: rgba(26,115,232,0.2); }
+  .dofa-card.a { background: rgba(244,67,54,0.08); border-color: rgba(244,67,54,0.2); }
+  .dofa-label { font-family: 'Syne', sans-serif; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 1rem; }
+  .dofa-card.f .dofa-label { color: var(--teal); }
+  .dofa-card.d .dofa-label { color: var(--accent); }
+  .dofa-card.o .dofa-label { color: var(--blue); }
+  .dofa-card.a .dofa-label { color: #ef5350; }
+  .dofa-list { list-style: none; display: flex; flex-direction: column; gap: 0.6rem; }
+  .dofa-list li { font-size: 0.86rem; color: var(--muted); line-height: 1.5; padding-left: 1.2rem; position: relative; }
+  .dofa-list li::before { content: '—'; position: absolute; left: 0; opacity: 0.5; }
+
+  .risks-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-top: 3rem; }
+  .risk-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 2rem; }
+  .risk-badges { display: flex; gap: 0.5rem; margin-bottom: 1.2rem; flex-wrap: wrap; }
+  .badge { font-size: 0.68rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; padding: 0.3rem 0.7rem; border-radius: 100px; }
+  .badge.alta { background: rgba(244,67,54,0.15); color: #ef9a9a; }
+  .badge.baja { background: rgba(76,175,80,0.15); color: #a5d6a7; }
+  .badge.alto { background: rgba(244,67,54,0.15); color: #ef9a9a; }
+  .badge.bajo { background: rgba(76,175,80,0.15); color: #a5d6a7; }
+  .risk-card h3 { font-family: 'Syne', sans-serif; font-size: 1rem; margin-bottom: 0.5rem; }
+  .risk-card p { color: var(--muted); font-size: 0.84rem; line-height: 1.6; margin-bottom: 0.8rem; }
+  .risk-strategy { font-size: 0.8rem; color: var(--teal); font-weight: 500; border-top: 1px solid var(--border); padding-top: 0.8rem; }
+
+  .timeline-bg { background: var(--mid); }
+  .tl-header { display: grid; grid-template-columns: 240px repeat(6,1fr); gap: 6px; margin-bottom: 0.5rem; }
+  .tl-header span { text-align: center; font-size: 0.68rem; color: var(--muted); font-weight: 600; letter-spacing: 0.08em; }
+  .tl-row { display: grid; grid-template-columns: 240px repeat(6,1fr); gap: 6px; align-items: center; margin-top: 8px; }
+  .tl-name { font-size: 0.85rem; color: var(--white); font-weight: 500; line-height: 1.3; }
+  .tl-cell { height: 34px; border-radius: 6px; background: rgba(255,255,255,0.05); border: 1px solid var(--border); }
+  .tl-cell.on {
+    background: linear-gradient(135deg, var(--blue) 0%, var(--teal) 100%);
+    border-color: transparent; box-shadow: 0 2px 10px rgba(0,188,212,0.3);
+  }
+
+  .budget-wrap { margin-top: 3rem; display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: start; }
+  .budget-table { width: 100%; border-collapse: collapse; }
+  .budget-table th { text-align: left; font-size: 0.72rem; color: var(--muted); font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; padding: 0.6rem 0.8rem; border-bottom: 1px solid var(--border); }
+  .budget-table td { padding: 0.8rem 0.8rem; font-size: 0.85rem; color: var(--muted); border-bottom: 1px solid rgba(255,255,255,0.04); }
+  .budget-table td:last-child { color: var(--white); font-weight: 500; text-align: right; }
+  .budget-table tr.total td { color: var(--teal); font-weight: 700; font-size: 1rem; border-bottom: none; border-top: 1px solid var(--border); }
+  .budget-bars { display: flex; flex-direction: column; gap: 1rem; }
+  .budget-bars h4 { font-family: 'Syne', sans-serif; font-size: 1.05rem; margin-bottom: 0.5rem; }
+  .bar-row { display: flex; flex-direction: column; gap: 0.3rem; }
+  .bar-lbl { display: flex; justify-content: space-between; font-size: 0.76rem; }
+  .bar-lbl span:first-child { color: var(--muted); }
+  .bar-lbl span:last-child { color: var(--white); font-weight: 500; }
+  .bar-track { height: 7px; background: rgba(255,255,255,0.06); border-radius: 4px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 4px; background: linear-gradient(90deg, var(--blue), var(--teal)); }
+
+  .team-grid { display: flex; justify-content: center; gap: 2rem; margin-top: 3rem; flex-wrap: wrap; }
+  .team-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 20px; padding: 2.5rem 2rem; text-align: center; min-width: 240px; max-width: 280px;
+    transition: transform 0.3s, border-color 0.3s;
+  }
+  .team-card:hover { transform: translateY(-4px); border-color: rgba(0,188,212,0.3); }
+  .team-avatar {
+    width: 80px; height: 80px; border-radius: 50%; margin: 0 auto 1.2rem;
+    background: linear-gradient(135deg, var(--blue) 0%, var(--teal) 100%);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Syne', sans-serif; font-size: 1.8rem; font-weight: 700;
+  }
+  .team-card h3 { font-family: 'Syne', sans-serif; font-size: 1.05rem; font-weight: 700; }
+  .team-role { color: var(--muted); font-size: 0.8rem; margin-top: 0.3rem; }
+  .team-li {
+    display: inline-flex; align-items: center; gap: 0.4rem;
+    margin-top: 1.2rem; padding: 0.5rem 1.2rem;
+    border: 1px solid var(--border); border-radius: 8px;
+    color: var(--muted); font-size: 0.8rem; text-decoration: none;
+    transition: color 0.2s, border-color 0.2s;
+  }
+  .team-li:hover { color: var(--white); border-color: rgba(255,255,255,0.3); }
+  .team-li svg { width: 13px; height: 13px; fill: currentColor; }
+
+  .conclusion { text-align: center; padding: 7rem 6%; background: linear-gradient(180deg, var(--dark) 0%, rgba(26,115,232,0.05) 100%); }
+  .conclusion .section-title { max-width: 700px; margin: 0 auto; }
+  .conclusion .section-sub { margin: 1rem auto 0; }
+  .pills { display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap; margin-top: 2.5rem; }
+  .pill { background: rgba(255,255,255,0.05); border: 1px solid var(--border); border-radius: 100px; padding: 0.5rem 1.2rem; font-size: 0.82rem; color: var(--muted); }
+
+  footer { border-top: 1px solid var(--border); padding: 2rem 6%; display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem; color: var(--muted); flex-wrap: wrap; gap: 0.5rem; }
+  .footer-logo { font-family: 'Syne', sans-serif; font-weight: 800; background: linear-gradient(90deg, #fff, var(--teal)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .divider { height: 1px; background: var(--border); margin: 0 6%; }
+
+  .reveal { opacity: 0; transform: translateY(28px); transition: opacity 0.55s ease, transform 0.55s ease; }
+  .reveal.in { opacity: 1; transform: none; }
+
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+
+  @media (max-width: 768px) {
+    .problem-grid, .dofa-grid, .risks-grid, .budget-wrap { grid-template-columns: 1fr; }
+    .tl-header, .tl-row { grid-template-columns: 160px repeat(6,1fr); }
+    .hero-stats { flex-wrap: wrap; gap: 1.5rem; }
+    .nav-links { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">ASSISTO</div>
+  <ul class="nav-links">
+    <li><a href="#problema">Problema</a></li>
+    <li><a href="#solucion">Solución</a></li>
+    <li><a href="#analisis">Análisis</a></li>
+    <li><a href="#cronograma">Cronograma</a></li>
+    <li><a href="#equipo">Equipo</a></li>
+  </ul>
+  <button class="nav-cta" onclick="document.getElementById('equipo').scrollIntoView({behavior:'smooth'})">Ver Equipo</button>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-tag"><span class="dot"></span> Universidad Católica Luis Amigó · Ingeniería de Sistemas 2026</div>
+  <h1>Toma de asistencia <span>rápida, moderna</span> y sin fricción.</h1>
+  <p class="hero-sub">ASSISTO es una plataforma web diseñada para eliminar la incomodidad del sistema institucional actual, devolviendo tiempo efectivo de enseñanza a los docentes.</p>
+  <div class="hero-actions">
+    <button class="btn-primary" onclick="document.getElementById('solucion').scrollIntoView({behavior:'smooth'})">Explorar solución</button>
+    <button class="btn-ghost" onclick="document.getElementById('analisis').scrollIntoView({behavior:'smooth'})">Ver análisis</button>
+  </div>
+  <div class="hero-stats">
+    <div><div class="stat-num">6</div><div class="stat-label">Meses de desarrollo</div></div>
+    <div><div class="stat-num">$20M</div><div class="stat-label">Presupuesto COP</div></div>
+    <div><div class="stat-num">4</div><div class="stat-label">Componentes clave</div></div>
+    <div><div class="stat-num">100%</div><div class="stat-label">Enfocado en UX</div></div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- PROBLEMA -->
+<section class="problem-bg" id="problema">
+  <span class="section-tag reveal">El Problema</span>
+  <h2 class="section-title reveal">Un sistema obsoleto que consume tiempo de clase.</h2>
+  <p class="section-sub reveal">El sistema institucional actual obliga a los docentes a invertir tiempo desproporcionado en tareas netamente administrativas al inicio de cada clase.</p>
+  <div class="problem-grid">
+    <div style="display:flex;flex-direction:column;gap:1.2rem;">
+      <div class="problem-card reveal">
+        <div class="problem-icon">📱</div>
+        <h3>Sin adaptación móvil</h3>
+        <p>La plataforma institucional no ofrece una interfaz adaptativa para dispositivos móviles dentro del aula, generando clics innecesarios y lentitud en la carga.</p>
+      </div>
+      <div class="problem-card reveal">
+        <div class="problem-icon">⏱️</div>
+        <h3>Tiempo desperdiciado</h3>
+        <p>Los docentes invierten tiempo desproporcionado al inicio de cada clase en una tarea administrativa que debería tomar apenas segundos.</p>
+      </div>
+      <div class="problem-card reveal">
+        <div class="problem-icon">😤</div>
+        <h3>Frustración tecnológica</h3>
+        <p>La interfaz rústica e incómoda genera tecnostrés en el profesorado, afectando negativamente la dinámica de inicio de clase con los estudiantes.</p>
+      </div>
+    </div>
+    <div class="problem-quote reveal">
+      <blockquote>"El problema central radica en la rigidez y obsolescencia de la interfaz actual."</blockquote>
+      <p>La problemática no es la falta de un sistema digital — el sistema existe. El problema es que está diseñado sin considerar las necesidades operativas reales del docente dentro del aula.</p>
+      <ul class="problem-list">
+        <li><span class="bullet"></span>Interfaz no adaptativa en dispositivos móviles</li>
+        <li><span class="bullet"></span>Proceso de marcado de asistencia lento e incómodo</li>
+        <li><span class="bullet"></span>Sin soporte offline para caídas de red en el aula</li>
+        <li><span class="bullet"></span>Reportes de inasistencia poco visibles e inaccesibles</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- SOLUCIÓN -->
+<section id="solucion">
+  <span class="section-tag reveal">La Solución</span>
+  <h2 class="section-title reveal">Cuatro componentes. Un solo objetivo: agilidad.</h2>
+  <p class="section-sub reveal">ASSISTO es una aplicación web moderna que prioriza la comodidad y rapidez, sincronizando automáticamente con los sistemas académicos de la universidad.</p>
+  <div class="components-grid">
+    <div class="comp-card reveal">
+      <div class="comp-num">Componente 01</div>
+      <h3>⚡ Asistencia Rápida</h3>
+      <p>Interfaz optimizada donde el docente visualiza la lista de estudiantes con fotografías y registra asistencias, faltas o retardos mediante gestos simples de un solo toque.</p>
+    </div>
+    <div class="comp-card reveal">
+      <div class="comp-num">Componente 02</div>
+      <h3>📶 Modo Offline</h3>
+      <p>Funciona sin conexión. Los datos se guardan localmente y se sincronizan automáticamente con el sistema institucional en cuanto se recupera la señal Wi-Fi del aula.</p>
+    </div>
+    <div class="comp-card reveal">
+      <div class="comp-num">Componente 03</div>
+      <h3>🔗 Integración Institucional</h3>
+      <p>Conexión mediante API con las bases de datos de la universidad. Las listas de clase y horarios del docente se cargan automáticamente, sin ingreso manual de datos.</p>
+    </div>
+    <div class="comp-card reveal">
+      <div class="comp-num">Componente 04</div>
+      <h3>📊 Alertas y Reportes</h3>
+      <p>Generación de resúmenes visuales para identificar rápidamente estudiantes con altos índices de inasistencia, facilitando la gestión académica preventiva.</p>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ANÁLISIS DOFA -->
+<section class="dofa-bg" id="analisis">
+  <span class="section-tag reveal">Análisis Estratégico</span>
+  <h2 class="section-title reveal">Matriz DOFA</h2>
+  <div class="dofa-grid">
+    <div class="dofa-card f reveal">
+      <div class="dofa-label">💪 Fortalezas</div>
+      <ul class="dofa-list">
+        <li>Enfoque total en la usabilidad y comodidad del docente.</li>
+        <li>Reducción significativa del tiempo empleado en tareas administrativas.</li>
+      </ul>
+    </div>
+    <div class="dofa-card d reveal">
+      <div class="dofa-label">⚠️ Debilidades</div>
+      <ul class="dofa-list">
+        <li>Dependencia de la disponibilidad y estabilidad de los servidores universitarios.</li>
+        <li>Posible resistencia inicial al cambio de docentes acostumbrados al sistema actual.</li>
+      </ul>
+    </div>
+    <div class="dofa-card o reveal">
+      <div class="dofa-label">🚀 Oportunidades</div>
+      <ul class="dofa-list">
+        <li>Fuerte impulso hacia la transformación digital en educación superior.</li>
+        <li>Potencial de escalar la solución a otros procesos administrativos.</li>
+        <li>Aumento en la satisfacción laboral del cuerpo docente.</li>
+      </ul>
+    </div>
+    <div class="dofa-card a reveal">
+      <div class="dofa-label">🔴 Amenazas</div>
+      <ul class="dofa-list">
+        <li>Obstáculos burocráticos para permisos de integración de datos.</li>
+        <li>Cambios imprevistos en la infraestructura tecnológica base de la universidad.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- RIESGOS -->
+<section>
+  <span class="section-tag reveal">Gestión de Riesgos</span>
+  <h2 class="section-title reveal">Matriz de Riesgos</h2>
+  <div class="risks-grid">
+    <div class="risk-card reveal">
+      <div class="risk-badges">
+        <span class="badge baja">Baja probabilidad</span>
+        <span class="badge bajo">Bajo impacto</span>
+      </div>
+      <h3>Retraso en elementos visuales</h3>
+      <p>Imprevistos del diseñador UI podrían retrasar el refinamiento estético sin afectar la funcionalidad core del sistema.</p>
+      <div class="risk-strategy">✅ Estrategia: Aceptar — usar componentes estándar como Material Design temporalmente.</div>
+    </div>
+    <div class="risk-card reveal">
+      <div class="risk-badges">
+        <span class="badge baja">Baja probabilidad</span>
+        <span class="badge alto">Alto impacto</span>
+      </div>
+      <h3>Fallas de seguridad en datos</h3>
+      <p>Configuración inadecuada o ataques externos podrían vulnerar datos personales, incumpliendo la Ley 1581 de 2012.</p>
+      <div class="risk-strategy">☁️ Estrategia: Tercerizar a AWS o Google Cloud para trasladar la responsabilidad de infraestructura.</div>
+    </div>
+    <div class="risk-card reveal">
+      <div class="risk-badges">
+        <span class="badge alta">Alta probabilidad</span>
+        <span class="badge bajo">Bajo impacto</span>
+      </div>
+      <h3>Inestabilidad de red en aulas</h3>
+      <p>Caídas esporádicas del Wi-Fi universitario podrían impedir la sincronización en tiempo real del registro de asistencia.</p>
+      <div class="risk-strategy">📴 Estrategia: Mitigar con el Modo Offline incorporado como funcionalidad base del sistema.</div>
+    </div>
+    <div class="risk-card reveal">
+      <div class="risk-badges">
+        <span class="badge alta">Alta probabilidad</span>
+        <span class="badge alto">Alto impacto</span>
+      </div>
+      <h3>Resistencia al cambio tecnológico</h3>
+      <p>Falta de familiaridad del personal docente con nuevas herramientas puede impedir la validación del PMV en entorno real.</p>
+      <div class="risk-strategy">🎓 Estrategia: Mitigar con interfaz ultra-intuitiva y capacitaciones guiadas por el Departamento de TI.</div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- CRONOGRAMA -->
+<section class="timeline-bg" id="cronograma">
+  <span class="section-tag reveal">Plan de Trabajo</span>
+  <h2 class="section-title reveal">Cronograma — 6 Meses</h2>
+  <p class="section-sub reveal">Un PMV completo, desde el levantamiento de requisitos hasta el piloto con docentes reales de la institución.</p>
+  <div style="margin-top:3rem;overflow-x:auto;" class="reveal">
+    <div style="min-width:600px;">
+      <div class="tl-header">
+        <span></span>
+        <span>MES 1</span><span>MES 2</span><span>MES 3</span><span>MES 4</span><span>MES 5</span><span>MES 6</span>
+      </div>
+      <div class="tl-row">
+        <div class="tl-name">Requisitos y Diseño UX/UI</div>
+        <div class="tl-cell on"></div><div class="tl-cell"></div><div class="tl-cell"></div><div class="tl-cell"></div><div class="tl-cell"></div><div class="tl-cell"></div>
+      </div>
+      <div class="tl-row">
+        <div class="tl-name">Desarrollo Frontend</div>
+        <div class="tl-cell"></div><div class="tl-cell on"></div><div class="tl-cell on"></div><div class="tl-cell"></div><div class="tl-cell"></div><div class="tl-cell"></div>
+      </div>
+      <div class="tl-row">
+        <div class="tl-name">Desarrollo Backend y BD</div>
+        <div class="tl-cell"></div><div class="tl-cell"></div><div class="tl-cell on"></div><div class="tl-cell on"></div><div class="tl-cell"></div><div class="tl-cell"></div>
+      </div>
+      <div class="tl-row">
+        <div class="tl-name">Integración API y Modo Offline</div>
+        <div class="tl-cell"></div><div class="tl-cell"></div><div class="tl-cell"></div><div class="tl-cell on"></div><div class="tl-cell"></div><div class="tl-cell"></div>
+      </div>
+      <div class="tl-row">
+        <div class="tl-name">Pruebas QA y Correcciones</div>
+        <div class="tl-cell"></div><div class="tl-cell"></div><div class="tl-cell"></div><div class="tl-cell"></div><div class="tl-cell on"></div><div class="tl-cell"></div>
+      </div>
+      <div class="tl-row">
+        <div class="tl-name">Despliegue PMV y Piloto</div>
+        <div class="tl-cell"></div><div class="tl-cell"></div><div class="tl-cell"></div><div class="tl-cell"></div><div class="tl-cell"></div><div class="tl-cell on"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- PRESUPUESTO -->
+<section>
+  <span class="section-tag reveal">Inversión</span>
+  <h2 class="section-title reveal">Plan de Inversión — $20.000.000 COP</h2>
+  <div class="budget-wrap">
+    <table class="budget-table reveal">
+      <thead>
+        <tr>
+          <th>Rubro</th>
+          <th>Categoría</th>
+          <th style="text-align:right;">Costo (COP)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Desarrollo Frontend y Backend</td><td>Desarrollo</td><td>$8.500.000</td></tr>
+        <tr><td>Diseño UX/UI en accesibilidad</td><td>Diseño</td><td>$3.000.000</td></tr>
+        <tr><td>Consultoría API y Seguridad</td><td>Técnico/Seg.</td><td>$3.500.000</td></tr>
+        <tr><td>Infraestructura Cloud — 6 meses</td><td>Infraestructura</td><td>$1.500.000</td></tr>
+        <tr><td>Marketing Interno y Capacitaciones</td><td>Operativo</td><td>$1.500.000</td></tr>
+        <tr><td>Licencias y Herramientas de software</td><td>Herramientas</td><td>$1.000.000</td></tr>
+        <tr><td>Fondo para Imprevistos</td><td>Reserva</td><td>$1.000.000</td></tr>
+        <tr class="total"><td><strong>TOTAL PRESUPUESTO</strong></td><td></td><td><strong>$20.000.000</strong></td></tr>
+      </tbody>
+    </table>
+    <div class="budget-bars reveal">
+      <h4>Distribución del presupuesto</h4>
+      <div class="bar-row">
+        <div class="bar-lbl"><span>Desarrollo de Software</span><span>42.5%</span></div>
+        <div class="bar-track"><div class="bar-fill" style="width:42.5%"></div></div>
+      </div>
+      <div class="bar-row">
+        <div class="bar-lbl"><span>Consultoría y Seguridad</span><span>17.5%</span></div>
+        <div class="bar-track"><div class="bar-fill" style="width:17.5%"></div></div>
+      </div>
+      <div class="bar-row">
+        <div class="bar-lbl"><span>Diseño UX/UI</span><span>15%</span></div>
+        <div class="bar-track"><div class="bar-fill" style="width:15%"></div></div>
+      </div>
+      <div class="bar-row">
+        <div class="bar-lbl"><span>Infraestructura Cloud</span><span>7.5%</span></div>
+        <div class="bar-track"><div class="bar-fill" style="width:7.5%"></div></div>
+      </div>
+      <div class="bar-row">
+        <div class="bar-lbl"><span>Operativo / Capacitación</span><span>7.5%</span></div>
+        <div class="bar-track"><div class="bar-fill" style="width:7.5%"></div></div>
+      </div>
+      <div class="bar-row">
+        <div class="bar-lbl"><span>Licencias y Herramientas</span><span>5%</span></div>
+        <div class="bar-track"><div class="bar-fill" style="width:5%"></div></div>
+      </div>
+      <div class="bar-row">
+        <div class="bar-lbl"><span>Reserva / Imprevistos</span><span>5%</span></div>
+        <div class="bar-track"><div class="bar-fill" style="width:5%"></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- EQUIPO -->
+<section class="dofa-bg" id="equipo">
+  <span class="section-tag reveal">El Equipo</span>
+  <h2 class="section-title reveal" style="max-width:100%;text-align:center;">Quiénes están detrás de ASSISTO</h2>
+  <p class="section-sub reveal" style="text-align:center;margin:1rem auto 0;">Estudiantes de Ingeniería de Sistemas — Universidad Católica Luis Amigó, Medellín 2026.</p>
+  <div class="team-grid">
+    <div class="team-card reveal">
+      <div class="team-avatar">SV</div>
+      <h3>Sebastian Vélez Guarín</h3>
+      <div class="team-role">Ingeniería de Sistemas</div>
+      <a class="team-li" href="https://www.linkedin.com/in/sebastian-velez-guarin-b488b6396" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+        LinkedIn
+      </a>
+    </div>
+    
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- CONCLUSIÓN -->
+<section class="conclusion">
+  <span class="section-tag reveal">Conclusión</span>
+  <h2 class="section-title reveal">Un paso necesario en la modernización docente.</h2>
+  <p class="section-sub reveal">ASSISTO es técnicamente viable y responde directamente a una necesidad operativa real. Al priorizar la experiencia de usuario, se reduce la carga operativa, se eliminan las frustraciones tecnológicas y se optimiza el tiempo efectivo de enseñanza.</p>
+  <div class="pills reveal">
+    <span class="pill">Técnicamente viable</span>
+    <span class="pill">Enfocado en el docente</span>
+    <span class="pill">Integración institucional nativa</span>
+    <span class="pill">Bienestar laboral</span>
+    <span class="pill">ROI en tiempo de clase</span>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-logo">ASSISTO</div>
+  <div>Universidad Católica Luis Amigó · Formulación y Evaluación de Proyectos · 2026</div>
+  <div>Ingeniería de Sistemas</div>
+</footer>
+
+<script>
+  const els = document.querySelectorAll('.reveal');
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach((e, i) => {
+      if (e.isIntersecting) {
+        setTimeout(() => e.target.classList.add('in'), i * 70);
+        obs.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.08 });
+  els.forEach(el => obs.observe(el));
+</script>
+</body>
+</html>
